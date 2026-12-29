@@ -64,7 +64,7 @@ Built with **Node.js**, **Express.js**, **MySQL 8.0+**, and **Multer**.
 │   └── init-db.js            # Helper script to apply database/schema.sql
 ├── src/
 │   ├── config/
-│   │   ├── db.js             # MySQL connection pool
+│   │   ├── db.js             # MySQL connection db
 │   │   └── env.js            # Environment config & validation
 │   ├── controllers/          # Request handlers (auth, doctor, patient, appointment, report, note)
 │   ├── middleware/           # auth, validate, upload (Multer), errorHandler

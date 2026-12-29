@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { db } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess, AppError } = require('../utils/apiResponse');
 
@@ -10,7 +10,7 @@ const addNote = asyncHandler(async (req, res) => {
   const appointmentId = req.params.appointmentId;
   const { note } = req.body;
 
-  const [appointmentRows] = await pool.execute(
+  const [appointmentRows] = await db.execute(
     'SELECT id, patient_id, doctor_id, status FROM appointments WHERE id = ?',
     [appointmentId]
   );
@@ -31,12 +31,12 @@ const addNote = asyncHandler(async (req, res) => {
     );
   }
 
-  const [result] = await pool.execute(
+  const [result] = await db.execute(
     'INSERT INTO doctor_notes (appointment_id, doctor_id, note) VALUES (?, ?, ?)',
     [appointmentId, req.user.id, note]
   );
 
-  const [createdRows] = await pool.execute(
+  const [createdRows] = await db.execute(
     `SELECT dn.id, dn.appointment_id, dn.doctor_id, d.name AS doctor_name,
             dn.note, dn.created_at, dn.updated_at
      FROM doctor_notes dn
@@ -55,7 +55,7 @@ const addNote = asyncHandler(async (req, res) => {
 const listNotes = asyncHandler(async (req, res) => {
   const appointmentId = req.params.appointmentId;
 
-  const [appointmentRows] = await pool.execute(
+  const [appointmentRows] = await db.execute(
     'SELECT id, patient_id, doctor_id, status FROM appointments WHERE id = ?',
     [appointmentId]
   );
@@ -72,7 +72,7 @@ const listNotes = asyncHandler(async (req, res) => {
     throw new AppError(403, 'You do not have permission to view notes for this appointment.');
   }
 
-  const [notes] = await pool.execute(
+  const [notes] = await db.execute(
     `SELECT dn.id, dn.appointment_id, dn.doctor_id, d.name AS doctor_name,
             dn.note, dn.created_at, dn.updated_at
      FROM doctor_notes dn

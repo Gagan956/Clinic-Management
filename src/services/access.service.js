@@ -1,11 +1,11 @@
-const { pool } = require('../config/db');
+const { db } = require('../config/db');
 
 /**
  * Checks whether a doctor has at least one ACCEPTED or COMPLETED appointment
  * with the specified patient.
  */
 async function doctorCanAccessPatient(doctorId, patientId) {
-  const [rows] = await pool.execute(
+  const [rows] = await db.execute(
     `SELECT 1
      FROM appointments
      WHERE doctor_id = ?

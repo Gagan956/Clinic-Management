@@ -1,36 +1,51 @@
+
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { pool } = require('../config/db');
-const env = require('../config/env');
+const { db } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess, AppError } = require('../utils/apiResponse');
 
+// JWT configuration
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
-// Token signing 
+// Sign JWT token
 function signToken(user) {
+  if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET is not configured in .env');
+  }
+
   return jwt.sign(
-    { id: user.id, email: user.email, role: user.role },
-    env.jwt.secret,
-    { expiresIn: env.jwt.expiresIn }
+    {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
   );
 }
 
-
 /**
- * Registers a new user (doctor or patient) 
+ * Register a new user (doctor or patient)
  */
 const register = asyncHandler(async (req, res) => {
   const { name, email, password, role, specialization } = req.body;
 
-  const [existing] = await pool.execute('SELECT id FROM users WHERE email = ?', [email]);
+  const [existing] = await db.execute(
+    'SELECT id FROM users WHERE email = ?',
+    [email]
+  );
+
   if (existing.length > 0) {
     throw new AppError(409, 'An account with this email already exists.');
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const connection = await pool.getConnection();
+  const connection = await db.getConnection();
 
   let userId;
+
   try {
     await connection.beginTransaction();
 
@@ -38,6 +53,7 @@ const register = asyncHandler(async (req, res) => {
       'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
       [name, email, passwordHash, role]
     );
+
     userId = userResult.insertId;
 
     if (role === 'DOCTOR') {
@@ -69,9 +85,12 @@ const register = asyncHandler(async (req, res) => {
   };
 
   const token = signToken(user);
-  return sendSuccess(res, 201, 'User registered successfully.', { token, user });
-});
 
+  return sendSuccess(res, 201, 'User registered successfully.', {
+    token,
+    user,
+  });
+});
 
 /**
  * Login
@@ -79,7 +98,7 @@ const register = asyncHandler(async (req, res) => {
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
-  const [rows] = await pool.execute(
+  const [rows] = await db.execute(
     `SELECT u.id, u.name, u.email, u.password_hash, u.role, d.specialization
      FROM users u
      LEFT JOIN doctor_profiles d ON d.user_id = u.id
@@ -92,7 +111,9 @@ const login = asyncHandler(async (req, res) => {
   }
 
   const record = rows[0];
+
   const isValid = await bcrypt.compare(password, record.password_hash);
+
   if (!isValid) {
     throw new AppError(401, 'Invalid email or password.');
   }
@@ -102,19 +123,24 @@ const login = asyncHandler(async (req, res) => {
     name: record.name,
     email: record.email,
     role: record.role,
-    ...(record.role === 'DOCTOR' ? { specialization: record.specialization } : {}),
+    ...(record.role === 'DOCTOR'
+      ? { specialization: record.specialization }
+      : {}),
   };
 
   const token = signToken(user);
-  return sendSuccess(res, 200, 'Login successful.', { token, user });
+
+  return sendSuccess(res, 200, 'Login successful.', {
+    token,
+    user,
+  });
 });
 
-
 /**
- * Profile Information
+ * Get authenticated user profile
  */
 const getMe = asyncHandler(async (req, res) => {
-  const [rows] = await pool.execute(
+  const [rows] = await db.execute(
     `SELECT u.id, u.name, u.email, u.role, u.created_at,
             d.specialization,
             p.date_of_birth, p.blood_group, p.allergies
@@ -130,6 +156,7 @@ const getMe = asyncHandler(async (req, res) => {
   }
 
   const row = rows[0];
+
   const user = {
     id: row.id,
     name: row.name,
@@ -146,7 +173,13 @@ const getMe = asyncHandler(async (req, res) => {
     user.allergies = row.allergies;
   }
 
-  return sendSuccess(res, 200, 'Authenticated user retrieved.', { user });
+  return sendSuccess(res, 200, 'Authenticated user retrieved.', {
+    user,
+  });
 });
 
-module.exports = { register, login, getMe };
+module.exports = {
+  register,
+  login,
+  getMe,
+};

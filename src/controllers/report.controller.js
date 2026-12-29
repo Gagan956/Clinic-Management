@@ -1,5 +1,5 @@
 const fs = require('fs');
-const { pool } = require('../config/db');
+const { db } = require('../config/db');
 const { doctorCanAccessPatient } = require('../services/access.service');
 const { resolveSafeUploadPath } = require('../middleware/upload');
 const { reportTitleSchema } = require('../validators/schemas');
@@ -38,7 +38,7 @@ const uploadReport = asyncHandler(async (req, res) => {
   }
 
   try {
-    const [result] = await pool.execute(
+    const [result] = await db.execute(
       `INSERT INTO medical_reports
          (patient_id, title, original_filename, stored_filename, mime_type, file_size)
        VALUES (?, ?, ?, ?, ?, ?)`,
@@ -52,7 +52,7 @@ const uploadReport = asyncHandler(async (req, res) => {
       ]
     );
 
-    const [rows] = await pool.execute(
+    const [rows] = await db.execute(
       `SELECT id, patient_id, title, original_filename, mime_type, file_size, created_at
        FROM medical_reports
        WHERE id = ?`,
@@ -74,7 +74,7 @@ const uploadReport = asyncHandler(async (req, res) => {
  * List My Medical Reports
  */
 const listMyReports = asyncHandler(async (req, res) => {
-  const [reports] = await pool.execute(
+  const [reports] = await db.execute(
     `SELECT id, patient_id, title, original_filename, mime_type, file_size, created_at
      FROM medical_reports
      WHERE patient_id = ?
@@ -92,7 +92,7 @@ const listMyReports = asyncHandler(async (req, res) => {
 const listPatientReports = asyncHandler(async (req, res) => {
   const patientId = req.params.patientId;
 
-  const [patientRows] = await pool.execute(
+  const [patientRows] = await db.execute(
     "SELECT id FROM users WHERE id = ? AND role = 'PATIENT'",
     [patientId]
   );
@@ -108,7 +108,7 @@ const listPatientReports = asyncHandler(async (req, res) => {
     );
   }
 
-  const [reports] = await pool.execute(
+  const [reports] = await db.execute(
     `SELECT id, patient_id, title, original_filename, mime_type, file_size, created_at
      FROM medical_reports
      WHERE patient_id = ?
@@ -125,7 +125,7 @@ const listPatientReports = asyncHandler(async (req, res) => {
 const downloadReport = asyncHandler(async (req, res) => {
   const reportId = req.params.id;
 
-  const [rows] = await pool.execute(
+  const [rows] = await db.execute(
     `SELECT id, patient_id, title, original_filename, stored_filename, mime_type, file_size
      FROM medical_reports
      WHERE id = ?`,
@@ -165,7 +165,7 @@ const downloadReport = asyncHandler(async (req, res) => {
 const deleteReport = asyncHandler(async (req, res) => {
   const reportId = req.params.id;
 
-  const [rows] = await pool.execute(
+  const [rows] = await db.execute(
     'SELECT id, patient_id, stored_filename FROM medical_reports WHERE id = ?',
     [reportId]
   );
@@ -179,7 +179,7 @@ const deleteReport = asyncHandler(async (req, res) => {
     throw new AppError(403, 'You can only delete your own medical reports.');
   }
 
-  await pool.execute('DELETE FROM medical_reports WHERE id = ?', [reportId]);
+  await db.execute('DELETE FROM medical_reports WHERE id = ?', [reportId]);
 
   const filePath = resolveSafeUploadPath(report.stored_filename);
   removeFileQuietly(filePath);

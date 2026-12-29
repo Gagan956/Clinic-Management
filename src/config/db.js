@@ -1,20 +1,22 @@
+
 const mysql = require('mysql2/promise');
-const env = require('./env');
 
-const pool = mysql.createPool({
-  host: env.db.host,
-  port: env.db.port,
-  user: env.db.user,
-  password: env.db.password,
-  database: env.db.name,
+const db = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'clinic_management',
+
   waitForConnections: true,
-  connectionLimit: env.db.connectionLimit,
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || 10,
   queueLimit: 0,
-
 });
 
+
 async function testConnection() {
-  const connection = await pool.getConnection();
+  const connection = await db.getConnection();
+
   try {
     await connection.ping();
   } finally {
@@ -22,4 +24,7 @@ async function testConnection() {
   }
 }
 
-module.exports = { pool, testConnection };
+module.exports = {
+  db,
+  testConnection,
+};

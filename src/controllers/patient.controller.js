@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { db } = require('../config/db');
 const { doctorCanAccessPatient } = require('../services/access.service');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess, AppError } = require('../utils/apiResponse');
@@ -14,7 +14,7 @@ function formatDateOnly(value) {
  * Patient Profile Management
  */
 const getMyProfile = asyncHandler(async (req, res) => {
-  const [rows] = await pool.execute(
+  const [rows] = await db.execute(
     `SELECT u.id, u.name, u.email, u.role,
             p.date_of_birth, p.blood_group, p.allergies, p.updated_at
      FROM users u
@@ -58,19 +58,19 @@ const updateMyProfile = asyncHandler(async (req, res) => {
     params.push(allergies === '' ? null : allergies);
   }
 
-  await pool.execute(
+  await db.execute(
     'INSERT IGNORE INTO patient_profiles (user_id) VALUES (?)',
     [req.user.id]
   );
 
   if (updates.length > 0) {
-    await pool.execute(
+    await db.execute(
       `UPDATE patient_profiles SET ${updates.join(', ')} WHERE user_id = ?`,
       [...params, req.user.id]
     );
   }
 
-  const [rows] = await pool.execute(
+  const [rows] = await db.execute(
     `SELECT u.id, u.name, u.email, u.role,
             p.date_of_birth, p.blood_group, p.allergies, p.updated_at
      FROM users u
@@ -94,7 +94,7 @@ const updateMyProfile = asyncHandler(async (req, res) => {
 const getPatientProfileById = asyncHandler(async (req, res) => {
   const patientId = req.params.patientId;
 
-  const [patientRows] = await pool.execute(
+  const [patientRows] = await db.execute(
     `SELECT u.id, u.name, u.email, u.role,
             p.date_of_birth, p.blood_group, p.allergies, p.updated_at
      FROM users u

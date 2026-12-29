@@ -6,7 +6,7 @@ const http = require('node:http');
 const jwt = require('jsonwebtoken');
 
 const env = require('../src/config/env');
-const { pool } = require('../src/config/db');
+const { db } = require('../src/config/db');
 const emailService = require('../src/services/email.service');
 const app = require('../src/app');
 
@@ -61,22 +61,22 @@ describe('Clinic Management API', () => {
   const otherDoctorToken = makeToken({ id: 21, email: 'other@test.local', role: 'DOCTOR' });
 
   before(async () => {
-    originalExecute = pool.execute.bind(pool);
-    originalQuery = pool.query.bind(pool);
+    originalExecute = db.execute.bind(db);
+    originalQuery = db.query.bind(db);
     originalSendAccepted = emailService.sendAppointmentAcceptedNotification;
     originalSendRejected = emailService.sendAppointmentRejectedNotification;
     originalSendNew = emailService.sendNewAppointmentNotification;
 
-    pool.execute = (...args) => executeImpl(...args);
-    pool.query = (...args) => queryImpl(...args);
+    db.execute = (...args) => executeImpl(...args);
+    db.query = (...args) => queryImpl(...args);
 
     server = http.createServer(app);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   });
 
   after(async () => {
-    pool.execute = originalExecute;
-    pool.query = originalQuery;
+    db.execute = originalExecute;
+    db.query = originalQuery;
     emailService.sendAppointmentAcceptedNotification = originalSendAccepted;
     emailService.sendAppointmentRejectedNotification = originalSendRejected;
     emailService.sendNewAppointmentNotification = originalSendNew;

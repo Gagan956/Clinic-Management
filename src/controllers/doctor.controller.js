@@ -1,4 +1,4 @@
-const { pool } = require('../config/db');
+const { db } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 
@@ -20,7 +20,7 @@ const searchDoctors = asyncHandler(async (req, res) => {
 
   const whereClause = conditions.join(' AND ');
 
-  const [countRows] = await pool.execute(
+  const [countRows] = await db.execute(
     `SELECT COUNT(*) AS total
      FROM users u
      INNER JOIN doctor_profiles d ON d.user_id = u.id
@@ -30,7 +30,7 @@ const searchDoctors = asyncHandler(async (req, res) => {
   const total = countRows[0].total;
 
   // MySQL 8 prepared statements work cleanly with integer LIMIT/OFFSET via query()
-  const [doctors] = await pool.query(
+  const [doctors] = await db.query(
     `SELECT u.id, u.name, u.email, d.specialization, u.created_at
      FROM users u
      INNER JOIN doctor_profiles d ON d.user_id = u.id
