@@ -14,6 +14,9 @@ function toMysqlDateTime(dateInput) {
   return new Date(dateInput).toISOString().slice(0, 19).replace('T', ' ');
 }
 
+/**
+ * Create a new appointment
+ */
 const createAppointment = asyncHandler(async (req, res) => {
   const { doctor_id, appointment_date, reason } = req.body;
   const patientId = req.user.id;
@@ -73,6 +76,10 @@ const createAppointment = asyncHandler(async (req, res) => {
   });
 });
 
+
+/**
+ * List appointments
+ */
 const listAppointments = asyncHandler(async (req, res) => {
   const { status, page, limit } = req.query;
   const offset = (page - 1) * limit;
@@ -121,6 +128,10 @@ const listAppointments = asyncHandler(async (req, res) => {
   });
 });
 
+
+/**
+ * Get appointment by ID
+ */
 const getAppointmentById = asyncHandler(async (req, res) => {
   const appointmentId = req.params.id;
 
@@ -151,6 +162,9 @@ const getAppointmentById = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Appointment retrieved successfully.', { appointment });
 });
 
+/**
+ * update appointment status
+ */
 const updateAppointmentStatus = asyncHandler(async (req, res) => {
   const appointmentId = req.params.id;
   const { status: newStatus } = req.body;

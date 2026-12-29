@@ -2,6 +2,10 @@ const { pool } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess, AppError } = require('../utils/apiResponse');
 
+
+/**
+ * Add a Note to an appointment by the assigned doctor
+ */
 const addNote = asyncHandler(async (req, res) => {
   const appointmentId = req.params.appointmentId;
   const { note } = req.body;
@@ -44,6 +48,10 @@ const addNote = asyncHandler(async (req, res) => {
   return sendSuccess(res, 201, 'Doctor note added successfully.', { note: createdRows[0] });
 });
 
+
+/**
+ * List notes for an appointment
+ */
 const listNotes = asyncHandler(async (req, res) => {
   const appointmentId = req.params.appointmentId;
 

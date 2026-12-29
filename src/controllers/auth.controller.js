@@ -5,8 +5,8 @@ const env = require('../config/env');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess, AppError } = require('../utils/apiResponse');
 
-const SALT_ROUNDS = 10;
 
+// Token signing 
 function signToken(user) {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role },
@@ -15,6 +15,10 @@ function signToken(user) {
   );
 }
 
+
+/**
+ * Registers a new user (doctor or patient) 
+ */
 const register = asyncHandler(async (req, res) => {
   const { name, email, password, role, specialization } = req.body;
 
@@ -23,7 +27,7 @@ const register = asyncHandler(async (req, res) => {
     throw new AppError(409, 'An account with this email already exists.');
   }
 
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const passwordHash = await bcrypt.hash(password, 10);
   const connection = await pool.getConnection();
 
   let userId;
@@ -68,6 +72,10 @@ const register = asyncHandler(async (req, res) => {
   return sendSuccess(res, 201, 'User registered successfully.', { token, user });
 });
 
+
+/**
+ * Login
+ */
 const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
@@ -101,6 +109,10 @@ const login = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Login successful.', { token, user });
 });
 
+
+/**
+ * Profile Information
+ */
 const getMe = asyncHandler(async (req, res) => {
   const [rows] = await pool.execute(
     `SELECT u.id, u.name, u.email, u.role, u.created_at,

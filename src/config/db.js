@@ -10,8 +10,7 @@ const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: env.db.connectionLimit,
   queueLimit: 0,
-  namedPlaceholders: false,
-  timezone: 'Z',
+
 });
 
 async function testConnection() {

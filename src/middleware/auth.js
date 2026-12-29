@@ -2,6 +2,9 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { AppError } = require('../utils/apiResponse');
 
+/**
+ * Authenticate user
+ */
 function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -29,6 +32,10 @@ function authenticate(req, res, next) {
   }
 }
 
+
+/**
+ * Authorize user based on role
+ */
 function authorize(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {

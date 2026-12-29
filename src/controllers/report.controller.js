@@ -15,6 +15,9 @@ function removeFileQuietly(filePath) {
   });
 }
 
+/**
+ * Upload a Medical Report
+ */
 const uploadReport = asyncHandler(async (req, res) => {
   if (!req.file) {
     throw new AppError(400, 'Please upload a report file using form-data field name "file".');
@@ -65,6 +68,11 @@ const uploadReport = asyncHandler(async (req, res) => {
   }
 });
 
+
+
+/**
+ * List My Medical Reports
+ */
 const listMyReports = asyncHandler(async (req, res) => {
   const [reports] = await pool.execute(
     `SELECT id, patient_id, title, original_filename, mime_type, file_size, created_at
@@ -77,6 +85,10 @@ const listMyReports = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Medical reports retrieved successfully.', { reports });
 });
 
+
+/**
+ * List Patient Reports
+ */
 const listPatientReports = asyncHandler(async (req, res) => {
   const patientId = req.params.patientId;
 
@@ -107,6 +119,9 @@ const listPatientReports = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Patient medical reports retrieved successfully.', { reports });
 });
 
+/**
+ * Download a Medical Report
+ */
 const downloadReport = asyncHandler(async (req, res) => {
   const reportId = req.params.id;
 
@@ -144,6 +159,9 @@ const downloadReport = asyncHandler(async (req, res) => {
   return res.download(filePath, report.original_filename);
 });
 
+/**
+ * Delete a Medical Report
+ */
 const deleteReport = asyncHandler(async (req, res) => {
   const reportId = req.params.id;
 

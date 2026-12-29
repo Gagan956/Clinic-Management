@@ -9,6 +9,10 @@ function formatDateOnly(value) {
   return String(value).slice(0, 10);
 }
 
+
+/**
+ * Patient Profile Management
+ */
 const getMyProfile = asyncHandler(async (req, res) => {
   const [rows] = await pool.execute(
     `SELECT u.id, u.name, u.email, u.role,
@@ -31,6 +35,10 @@ const getMyProfile = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Patient profile retrieved successfully.', { profile });
 });
 
+
+/**
+ * Update Patient Profile
+ */
 const updateMyProfile = asyncHandler(async (req, res) => {
   const { date_of_birth, blood_group, allergies } = req.body;
 
@@ -79,6 +87,10 @@ const updateMyProfile = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Patient profile updated successfully.', { profile });
 });
 
+
+/**
+ * Get Patient Profile by ID
+ */
 const getPatientProfileById = asyncHandler(async (req, res) => {
   const patientId = req.params.patientId;
 

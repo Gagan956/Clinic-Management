@@ -2,6 +2,10 @@ const { pool } = require('../config/db');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 
+
+/**
+ * Search for doctors based on specialization 
+ */
 const searchDoctors = asyncHandler(async (req, res) => {
   const { specialization, page, limit } = req.query;
   const offset = (page - 1) * limit;
