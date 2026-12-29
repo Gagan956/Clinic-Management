@@ -18,7 +18,7 @@ const reportRoutes = require('./routes/report.routes');
 
 const app = express();
 
-// Security & HTTP middleware
+// Security and HTTP middleware
 app.use(helmet());
 app.use(
   cors({
@@ -42,7 +42,7 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Interactive API documentation (Swagger UI)
+//  API documentation - Swagger UI
 const swaggerPath = path.resolve(__dirname, '..', 'swagger.yaml');
 if (fs.existsSync(swaggerPath)) {
   const swaggerDocument = YAML.load(swaggerPath);

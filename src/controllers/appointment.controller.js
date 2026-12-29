@@ -25,9 +25,16 @@ function toMysqlDateTime(dateInput) {
 async function sendEmailSafely(emailFunction, payload) {
   try {
     const result = await emailFunction(payload);
-    return result?.sent ? 'SENT' : 'QUEUED_OR_SKIPPED';
+
+    if (result?.sent) return 'SENT';
+    if (result?.fallback) return 'LOGGED_TO_CONSOLE';
+
+    return 'SKIPPED';
   } catch (error) {
-    console.error('Appointment email notification failed:', error.message);
+    console.error(
+      'Appointment email notification failed:',
+      error.message
+    );
     return 'FAILED';
   }
 }

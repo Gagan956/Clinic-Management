@@ -29,7 +29,7 @@ const searchDoctors = asyncHandler(async (req, res) => {
   );
   const total = countRows[0].total;
 
-  // MySQL 8 prepared statements work cleanly with integer LIMIT/OFFSET via query()
+  // Fetch doctors with pagination
   const [doctors] = await db.query(
     `SELECT u.id, u.name, u.email, d.specialization, u.created_at
      FROM users u
