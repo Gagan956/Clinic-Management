@@ -2,7 +2,7 @@
 
 A RESTful backend API for a clinic where patients can manage their health profile, request doctor appointments, and upload medical reports, while doctors can manage appointment requests and access patient information **only** when they have an `ACCEPTED` or `COMPLETED` appointment.
 
-Built with **Node.js**, **Express.js**, **MySQL 8.0+**, and **Multer**.
+Built with **Node.js**, **Express.js**, **MySQL**, and **Multer**.
 
 ---
 
@@ -43,9 +43,9 @@ Built with **Node.js**, **Express.js**, **MySQL 8.0+**, and **Multer**.
 
 | Layer | Technology |
 | --- | --- |
-| Runtime | Node.js 20+ |
+| Runtime | Node.js |
 | Framework | Express.js |
-| Database | MySQL 8.0+ (`mysql2/promise`) |
+| Database | MySQL (`mysql2/promise`) |
 | File Uploads | Multer |
 | Authentication | JWT (`jsonwebtoken`) + `bcryptjs` |
 | Validation | Joi |
@@ -65,7 +65,7 @@ Built with **Node.js**, **Express.js**, **MySQL 8.0+**, and **Multer**.
 ├── src/
 │   ├── config/
 │   │   ├── db.js             # MySQL connection db
-│   │   └── env.js            # Environment config & validation
+│   │  
 │   ├── controllers/          # Request handlers (auth, doctor, patient, appointment, report, note)
 │   ├── middleware/           # auth, validate, upload (Multer), errorHandler
 │   ├── routes/               # Express route modules
@@ -152,7 +152,7 @@ mysql -u root -p < database/schema.sql
 ### 4. Run the server
 
 ```bash
-# Development (auto-reloads with Node --watch)
+# Development (auto-reloads with Nodemon)
 npm run dev
 
 # Production
@@ -166,7 +166,7 @@ The API will be available at:
 
 ---
 
-## One-Click Deployment with Docker (Optional Extra)
+## One-Click Deployment with Docker 
 
 Start both MySQL 8.0 and the Node.js API (schema is imported automatically on first run):
 
