@@ -2,7 +2,7 @@
 
 A RESTful backend API for a clinic where patients can manage their health profile, request doctor appointments, and upload medical reports, while doctors can manage appointment requests and access patient information **only** when they have an `ACCEPTED` or `COMPLETED` appointment.
 
-Built with **Node.js 20+**, **Express.js**, **MySQL 8.0+**, and **Multer**.
+Built with **Node.js**, **Express.js**, **MySQL 8.0+**, and **Multer**.
 
 ---
 
